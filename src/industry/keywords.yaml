@@ -1,0 +1,21 @@
+# AI 产业链关键词库（v0.1）
+# 按 oracle 必须修复 #4：版本化、可追溯
+# 评分引擎加载时会计算 SHA256 哈希并写入 ai_score.keyword_version
+
+version: 1.0.0
+updated_at: 2024-12-01
+
+# AI 核心概念命中即计分（用于「概念归属」维度）
+# 字符串匹配大小写不敏感
+# v0.1.3 oracle ADR-007 正交性约束：以下词与 chain.py LAYER_RULES 完全分离
+# 已被移走（避免概念归属 + 层级两维度重复计分）：AIGC、大模型、算力、GPU、ASIC、
+#   国产芯片、多模态、LLM、大语言模型、光模块、CPO、ChatGPT、深度学习、神经网络、
+#   机器人、智能驾驶、自动驾驶、机器视觉、智慧医疗、智慧城市、金融科技
+#   （详见 chain.py LAYER_RULES）
+ai_core_concepts:
+  - 人工智能
+  - 自然语言处理
+
+# AI 相关但较边缘的概念（命中可加分但权重低于核心词）
+ai_peripheral_concepts:
+  - 数字化转型

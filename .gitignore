@@ -1,0 +1,49 @@
+# Secrets
+.env
+*.token
+credentials.json
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Data (本地数据不入库，备份走其他渠道)
+/data/*.csv
+/data/*.parquet
+/data/*.db
+/data/*.sqlite
+/data/*.sqlite3
+!/data/.gitkeep
+/reports/*.html.bak
+/reports/*.pdf.bak
+
+# Logs
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Pi / subagents artifacts
+.pi/subagents/runs/
+.pi/subagents/refinements/
+
+# OS
+Thumbs.db

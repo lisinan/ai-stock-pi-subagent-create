@@ -1,0 +1,33 @@
+# 财务质量阈值（v0.2 — oracle ADR-014）
+#
+# 关键：默认 mode: quantile（池内分位数）
+# oracle 必须修复 #3：绝对值阈值让亏损 AI 龙头（寒武纪、海光）全线 0 分，与系统命题矛盾
+# 分位数是「v0.2 上线即正确」的必需项，不是 v0.5 选项
+#
+# 池内分位数：在 AI 概念股池内（snapshot_date 当天的 stocks_with_concepts）
+# 算每个信号的 P10/P25/P50/P75/P90，分位数 → 0/40/60/80/100
+
+version: 1.0.0
+updated_at: 2026-08-21
+mode: quantile  # 默认池内分位数，absolute 仅作降级
+
+# 5 个子信号分位数映射（池内百分位 → 分数）
+# 资产负债率为反向：负债率越低得分越高（故映射倒置）
+quantile_map:
+  roe: {P10: 0, P25: 40, P50: 60, P75: 80, P90: 100}
+  gross_margin: {P10: 0, P25: 40, P50: 60, P75: 80, P90: 100}
+  net_margin: {P10: 0, P25: 40, P50: 60, P75: 80, P90: 100}
+  debt_to_assets: {P90: 0, P75: 40, P50: 60, P25: 80, P10: 100}  # 反向
+  ocfps: {P10: 0, P50: 60, P90: 100}  # ocfps 二分即可：>0 → 高分
+
+# 绝对值阈值（仅 fallback 用，mode: absolute 时启用）
+absolute_map:
+  roe: {gte_15: 100, gte_10: 80, gte_5: 60, gte_0: 40, lt_0: 0}
+  gross_margin: {gte_40: 100, gte_30: 80, gte_20: 60, gte_10: 40, lt_10: 0}
+  net_margin: {gte_20: 100, gte_10: 80, gte_5: 60, gte_0: 40, lt_0: 0}
+  debt_to_assets: {lte_40: 100, lte_60: 80, lte_80: 60, lte_90: 40, gt_90: 0}
+  ocfps: {gt_eps_0_8: 100, gt_0: 80, near_0: 60, lt_0: 0}
+
+# 缺失信号 fallback：填中性 50（不是 0）
+# oracle ADR-018：fallback 与真实 50 分需在 detail 中区分
+missing_signal_neutral: 50

@@ -1,0 +1,92 @@
+# 风险标签规则（v0.2 — oracle ADR-010）
+#
+# 关键设计：
+# 1. 9 个标签，每标签独立触发、独立扣分
+# 2. 无权限标签（anns 等 5000 分接口）标 N/A 而非默认为「无风险」
+# 3. 风险只扣不加（避免「无风险」被隐式奖励）
+# 4. 每个标签的「触发条件 + 扣分 + 积分门槛」全部显式化、可审计
+
+version: 1.0.0
+updated_at: 2026-08-21
+
+risk_labels:
+  # L1：基础 120 分即可获取
+  - id: st
+    description: ST / *ST
+    trigger: name matches "ST"
+    data_source: stock_basic.name
+    integration_tier: L1
+    points: -20
+
+  - id: suspension
+    description: 停牌中
+    trigger: 最近 5 个交易日无成交记录
+    data_source: daily_quote
+    integration_tier: L1
+    points: -10
+    na_fallback: true   # v0.2.1 修复：缺少 daily_quote 信号时 N/A，不默认为「未触发」（oracle 强制打回 #1）
+
+  - id: low_liquidity
+    description: 流动性差
+    trigger: 近 20 日均成交额 < 5000 万
+    data_source: daily
+    integration_tier: L1
+    points: -5
+    na_fallback: true   # v0.2.1 修复
+
+  # L3：2000 分接口
+  - id: high_goodwill
+    description: 商誉/净资产 > 50%
+    trigger: goodwill / (total_assets - total_liab) > 0.5
+    data_source: balancesheet
+    integration_tier: L3
+    points: -10
+    na_fallback: true   # v0.2.1 修复：缺少 balancesheet 信号时 N/A，不默认为「未触发」（oracle 强制打回 #1）
+
+  - id: low_revenue
+    description: 营收 < 1 亿
+    trigger: latest income.revenue < 1e8
+    data_source: income
+    integration_tier: L3
+    points: -15
+    na_fallback: true   # v0.2.1 修复
+
+  - id: consecutive_loss
+    description: 连续亏损
+    trigger: 最近 2 期 income.n_income_attr_p < 0
+    data_source: income
+    integration_tier: L3
+    points: -15
+    na_fallback: true   # v0.2.1 修复
+
+  # L5：5000 分接口（anns 等）—— v0.3 实测：anns 接口名变更 + 质押接口无权限 → 永久 N/A
+  - id: audit_non_standard
+    description: 审计非标意见
+    trigger: 审计意见非"标准无保留"
+    data_source: anns / 年报
+    integration_tier: L5
+    points: -15
+    na_fallback: true  # v0.3 实测 anns 接口名变更（anns/error），无法调用
+    permanent_na: true # v0.3 永久 N/A
+
+  - id: major_shareholder_reduction
+    description: 大股东减持
+    trigger: 近 90 日大股东/董监高减持公告（基于 top10_holders 多期对比实现）
+    data_source: top10_holders  # v0.3 改用 top10_holders 检测（替代 anns）
+    integration_tier: L3  # v0.3 实测可获取，降至 L3
+    points: -10
+    na_fallback: true
+
+  - id: high_pledge
+    description: 高质押（控股股东 > 50%）
+    trigger: 控股股东质押率 > 50%
+    data_source: 质押接口
+    integration_tier: L5
+    points: -10
+    na_fallback: true  # v0.3 用户无质押接口权限 → 永久 N/A
+    permanent_na: true
+
+# 设计约束（写入文档）：
+# - 每个标签独立触发、独立扣分
+# - 无权限标签标 N/A 而非默认为"无风险"
+# - 触发阈值全部版本化于此

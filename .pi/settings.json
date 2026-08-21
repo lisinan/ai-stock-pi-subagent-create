@@ -1,0 +1,7 @@
+{
+  "subagents": {
+    "defaultContext": "fresh",
+    "inheritProjectContext": false,
+    "inheritSkills": false
+  }
+}

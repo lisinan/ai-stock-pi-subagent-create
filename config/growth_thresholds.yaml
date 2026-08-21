@@ -1,0 +1,26 @@
+# 成长性阈值（v0.2 — oracle ADR-014）
+#
+# 关键：默认 mode: quantile（池内分位数）
+# 3 个子信号：营收同比、净利同比、3 年营收 CAGR
+
+version: 1.0.0
+updated_at: 2026-08-21
+mode: quantile  # 默认池内分位数
+
+quantile_map:
+  revenue_yoy: {P10: 0, P25: 40, P50: 60, P75: 80, P90: 100}  # 增速越高越好
+  netprofit_yoy: {P10: 0, P25: 40, P50: 60, P75: 80, P90: 100}
+  revenue_cagr_3y: {P10: 0, P25: 40, P50: 60, P75: 80, P90: 100}
+
+absolute_map:
+  revenue_yoy: {gte_30: 100, gte_20: 80, gte_10: 60, gte_0: 40, lt_0: 0}
+  netprofit_yoy: {gte_30: 100, gte_20: 80, gte_10: 60, gte_0: 40, lt_0: 0}
+  revenue_cagr_3y: {gte_25: 100, gte_15: 80, gte_5: 60, gte_0: 40, lt_0: 0}
+
+# 子信号权重（3 个加权合成 growth_score）
+weights:
+  revenue_yoy: 0.4
+  netprofit_yoy: 0.3
+  revenue_cagr_3y: 0.3
+
+missing_signal_neutral: 50
